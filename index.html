@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WJX & ZBX 爱心专属页</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑}
+        body{background:#fff0f6;overflow-x:hidden}
+
+        /*登录弹窗*/
+        .login-wrap{
+            position:fixed;top:0;left:0;
+            width:100%;height:100vh;
+            background:rgba(255,180,210,0.85);
+            display:flex;align-items:center;justify-content:center;
+            z-index:9999;
+        }
+        .login-box{
+            background:#fff;padding:40px 30px;
+            border-radius:16px;box-shadow:0 0 25px #ff88b0;
+            width:320px;text-align:center;
+        }
+        .login-box h2{color:#ff5588;margin-bottom:25px}
+        .login-box input{
+            width:100%;padding:12px;border:2px solid #ffc0d8;
+            border-radius:8px;margin:10px 0;font-size:15px;outline:none
+        }
+        .login-btn{
+            width:100%;padding:12px;margin-top:15px;
+            background:#ff5588;color:#fff;border:none;
+            border-radius:8px;font-size:16px;cursor:pointer;
+        }
+
+        /*主页面默认隐藏*/
+        .main{display:none;padding:20px}
+        .title{text-align:center;font-size:28px;color:#ff5588;margin:20px 0}
+
+        /*跳动爱心+光斑光线背景*/
+        .heart-bg{
+            position:fixed;top:0;left:0;width:100%;height:100%;
+            z-index:-1;overflow:hidden
+        }
+        .beat-heart{
+            position:absolute;top:50%;left:50%;
+            width:120px;height:110px;
+            transform:translate(-50%,-50%);
+            animation:beat 1.4s infinite ease-in-out
+        }
+        .beat-heart:before,.beat-heart:after{
+            content:"";position:absolute;
+            width:60px;height:95px;background:#ff5588;
+            border-radius:60px 60px 0 0
+        }
+        .beat-heart:before{left:60px;transform:rotate(-45deg);transform-origin:0 100%}
+        .beat-heart:after{left:0;transform:rotate(45deg);transform-origin:100% 100%}
+        .shine{
+            position:absolute;border-radius:50%;
+            background:radial-gradient(#fff,rgba(255,255,255,0));
+            animation:shineMove 4s infinite linear
+        }
+        .light-line{
+            position:absolute;width:2px;background:linear-gradient(transparent,#fff);
+            animation:lightFlash 2.5s infinite ease-in-out
+        }
+
+        @keyframes beat{
+            0%,100%{transform:translate(-50%,-50%) scale(1)}
+            50%{transform:translate(-50%,-50%) scale(1.2)}
+        }
+        @keyframes shineMove{
+            0%{opacity:0;scale:0.3}
+            50%{opacity:0.8;scale:1}
+            100%{opacity:0;scale:0.3}
+        }
+        @keyframes lightFlash{
+            0%,100%{opacity:0;height:0}
+            50%{opacity:0.7;height:130px}
+        }
+
+        /*封面区域*/
+        .cover-box{
+            max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;
+            position:relative;margin-bottom:30px
+        }
+        .cover-img{width:100%;height:260px;object-fit:cover}
+        .change-cover{
+            position:absolute;bottom:15px;right:15px;
+            background:#ff5588;color:#fff;border:none;
+            padding:8px 14px;border-radius:6px;cursor:pointer
+        }
+        .hide-input{display:none}
+
+        /*功能按钮*/
+        .btn-group{
+            display:flex;justify-content:center;gap:25px;margin:30px 0
+        }
+        .func-btn{
+            padding:14px 28px;background:#ff5588;color:#fff;
+            border:none;border-radius:10px;font-size:16px;cursor:pointer
+        }
+
+        /*照片区*/
+        .panel{
+            max-width:900px;margin:25px auto;background:#fff;
+            padding:20px;border-radius:12px;box-shadow:0 2px 12px #ffd6e3
+        }
+        .panel h3{color:#ff5588;margin-bottom:18px;border-bottom:2px solid #ffd6e3;padding-bottom:8px}
+        .photo-wrap{display:flex;flex-wrap:wrap;gap:15px}
+        .photo-item{
+            width:180px;height:180px;border-radius:8px;overflow:hidden;position:relative
+        }
+        .photo-item img{width:100%;height:100%;object-fit:cover}
+        .photo-opt{
+            position:absolute;top:8px;right:8px;display:flex;gap:6px
+        }
+        .opt-btn{
+            width:26px;height:26px;border-radius:50%;border:none;
+            background:#ff5588;color:#fff;cursor:pointer
+        }
+
+        /*留言区*/
+        .msg-item{
+            padding:15px;background:#fff0f6;border-radius:8px;margin:12px 0;position:relative
+        }
+        .del-msg{
+            position:absolute;top:8px;right:8px;width:22px;height:22px;
+            border-radius:50%;border:none;background:#ff5588;color:#fff;cursor:pointer
+        }
+        .msg-input-box{display:flex;gap:10px;margin-top:20px}
+        .msg-input{flex:1;padding:10px;border:2px solid #ffd6e3;border-radius:6px;outline:none}
+    </style>
+</head>
+<body>
+<!--登录界面-->
+<div class="login-wrap" id="loginPage">
+    <div class="login-box">
+        <h2>WJX & ZBX 专属空间</h2>
+        <input type="text" id="user" placeholder="输入用户名">
+        <input type="password" id="pwd" placeholder="输入密码">
+        <button class="login-btn" onclick="checkLogin()">登录进入</button>
+    </div>
+</div>
+
+<!--主页面-->
+<div class="main" id="mainPage">
+    <!--爱心光斑背景-->
+    <div class="heart-bg">
+        <div class="beat-heart"></div>
+        <div class="shine" style="width:100px;height:100px;top:15%;left:25%"></div>
+        <div class="shine" style="width:80px;height:80px;top:70%;left:75%;animation-delay:1s"></div>
+        <div class="light-line" style="top:20%;left:40%;transform:rotate(30deg)"></div>
+        <div class="light-line" style="top:60%;left:60%;transform:rotate(-20deg);animation-delay:0.8s"></div>
+    </div>
+
+    <h1 class="title">WJX & ZBX</h1>
+
+    <!--自定义封面-->
+    <div class="cover-box">
+        <img id="coverPic" class="cover-img" src="https://picsum.photos/900/260">
+        <button class="change-cover" onclick="coverFile.click()">更换封面</button>
+        <input type="file" class="hide-input" id="coverFile" accept="image/*">
+    </div>
+
+    <!--两个功能按键-->
+    <div class="btn-group">
+        <button class="func-btn" onclick="photoFile.click()">添加照片</button>
+        <button class="func-btn" onclick="focusMsg()">添加留言</button>
+        <input type="file" class="hide-input" id="photoFile" accept="image/*" multiple>
+    </div>
+
+    <!--照片区域-->
+    <div class="panel">
+        <h3>珍藏照片</h3>
+        <div class="photo-wrap" id="photoBox"></div>
+    </div>
+
+    <!--留言区域-->
+    <div class="panel">
+        <h3>暖心留言</h3>
+        <div id="msgBox"></div>
+        <div class="msg-input-box">
+            <input class="msg-input" id="msgText" placeholder="写下专属留言...">
+            <button class="func-btn" style="padding:10px 20px" onclick="addMessage()">提交留言</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// 账号密码自行修改
+const userAcc = "WJXZBX";
+const userPwd = "5201314";
+
+// 登录校验
+function checkLogin(){
+    let u = document.getElementById("user").value;
+    let p = document.getElementById("pwd").value;
+    if(u===userAcc && p===userPwd){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("mainPage").style.display="block";
+        loadLocalData();
+    }else{
+        alert("用户名或密码错误");
+    }
+}
+
+// 本地存储数据
+let photoArr = JSON.parse(localStorage.getItem("wzPhoto")||"[]");
+let msgArr = JSON.parse(localStorage.getItem("wzMsg")||"[]");
+
+function saveData(){
+    localStorage.setItem("wzPhoto",JSON.stringify(photoArr));
+    localStorage.setItem("wzMsg",JSON.stringify(msgArr));
+}
+function loadLocalData(){
+    renderPhoto();renderMsg();
+    let cover = localStorage.getItem("wzCover");
+    if(cover)document.getElementById("coverPic").src=cover;
+}
+
+// 封面更换
+document.getElementById("coverFile").onchange=e=>{
+    let file = e.target.files[0];
+    if(!file)return;
+    let url = URL.createObjectURL(file);
+    document.getElementById("coverPic").src=url;
+    localStorage.setItem("wzCover",url);
+}
+
+// 照片添加删除下载
+document.getElementById("photoFile").onchange=e=>{
+    let files = e.target.files;
+    for(let f of files){
+        photoArr.push(URL.createObjectURL(f));
+    }
+    saveData();renderPhoto();
+}
+function renderPhoto(){
+    let html="";
+    photoArr.forEach((item,idx)=>{
+        html+=`
+        <div class="photo-item">
+            <img src="${item}">
+            <div class="photo-opt">
+                <button class="opt-btn" onclick="delPhoto(${idx})">×</button>
+                <button class="opt-btn" onclick="downPhoto('${item}',${idx})">↓</button>
+            </div>
+        </div>`;
+    });
+    document.getElementById("photoBox").innerHTML=html;
+}
+function delPhoto(idx){
+    photoArr.splice(idx,1);saveData();renderPhoto();
+}
+function downPhoto(url,idx){
+    let a=document.createElement("a");
+    a.href=url;a.download=`WJXZBX照片${idx+1}`;a.click();
+}
+
+// 留言操作
+function focusMsg(){document.getElementById("msgText").focus();}
+function addMessage(){
+    let val = document.getElementById("msgText").value.trim();
+    if(!val){alert("请输入留言内容");return;}
+    msgArr.push(val);
+    document.getElementById("msgText").value="";
+    saveData();renderMsg();
+}
+function renderMsg(){
+    let html="";
+    msgArr.forEach((item,idx)=>{
+        html+=`
+        <div class="msg-item">
+            ${item}
+            <button class="del-msg" onclick="delMsg(${idx})">×</button>
+        </div>`;
+    });
+    document.getElementById("msgBox").innerHTML=html;
+}
+function delMsg(idx){
+    msgArr.splice(idx,1);saveData();renderMsg();
+}
+</script>
+</body>
+</html>
